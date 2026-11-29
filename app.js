@@ -9,19 +9,66 @@ function isExpired() {
 }
 
 function aggiornaBannerProva() {
+  const unlocked = localStorage.getItem("tpUnlocked") === "true";
+  const btnExp = document.getElementById("btnEsporta");
+  if (btnExp) {
+    btnExp.innerHTML = unlocked
+      ? "📅 Esporta su Google / iPhone (.ics)"
+      : "🔒 Esporta su Google / iPhone (.ics)";
+  }
   const b = document.getElementById("trialBanner");
   if (!b) return;
-  if (localStorage.getItem("tpUnlocked") === "true") { b.style.display = "none"; return; }
+  if (unlocked) { b.style.display = "none"; return; }
   let start = Number(localStorage.getItem("tpTrialStart") || Date.now());
   let rimasti = Math.ceil(7 - (Date.now() - start) / (1000 * 60 * 60 * 24));
   b.style.display = "block";
   b.innerText = rimasti > 0 ? "Prova gratuita attiva: " + rimasti + " giorni rimasti" : "Prova scaduta: modalità sola lettura";
 }
 
-function avviaAcquisto() {
-  // Qui collegheremo il pagamento nativo Google Play / Apple StoreKit
-  alert("Collegamento allo Store per lo sblocco definitivo (2,99 €).");
+
+async function avviaAcquisto() {
+  if (!window.Capacitor || !window.Capacitor.isNativePlatform()) {
+    alert("L'acquisto è disponibile nella versione scaricata da Google Play o App Store.");
+    return;
+  }
+  try {
+    const { Purchases } = window.Capacitor.Plugins;
+    const offerings = await Purchases.getOfferings();
+    if (offerings.current && offerings.current.availablePackages.length > 0) {
+      const pkg = offerings.current.availablePackages[0];
+      const { customerInfo } = await Purchases.purchasePackage({ aPackage: pkg });
+      if (customerInfo.entitlements.active["pro"]) {
+        localStorage.setItem("tpUnlocked", "true");
+        document.getElementById("lockBg").style.display = "none";
+        aggiornaBannerProva();
+        alert("Grazie! Turni Pro è ora sbloccato per sempre.");
+      }
+    } else {
+      alert("Prodotto non ancora disponibile sullo store. Riprova tra poco.");
+    }
+  } catch (e) {
+    if (!e.userCancelled) alert("Errore durante l'acquisto: " + e.message);
+  }
 }
+
+async function ripristinaAcquisti() {
+  if (!window.Capacitor || !window.Capacitor.isNativePlatform()) return;
+  try {
+    const { Purchases } = window.Capacitor.Plugins;
+    const { customerInfo } = await Purchases.restorePurchases();
+    if (customerInfo.entitlements.active["pro"]) {
+      localStorage.setItem("tpUnlocked", "true");
+      document.getElementById("lockBg").style.display = "none";
+      aggiornaBannerProva();
+      alert("Acquisto ripristinato con successo!");
+    } else {
+      alert("Nessun acquisto precedente trovato su questo account.");
+    }
+  } catch (e) {
+    alert("Errore durante il ripristino: " + e.message);
+  }
+}
+
 
 function parseSchema(t) {
   let s = [];
@@ -77,6 +124,19 @@ function roundOre(val) {
 }
 
 window.onload = () => {
+  if (window.Capacitor && window.Capacitor.isNativePlatform()) {
+    const { Purchases } = window.Capacitor.Plugins;
+    const isAndroid = window.Capacitor.getPlatform() === "android";
+    Purchases.configure({
+      apiKey: isAndroid ? "goog_jYnkFONMLRzgxyofVwkrafuthEF" : "appl_INSERISCI_QUI_DOPO"
+    });
+    Purchases.getCustomerInfo().then(info => {
+      if (info && info.customerInfo && info.customerInfo.entitlements.active["pro"]) {
+        localStorage.setItem("tpUnlocked", "true");
+        aggiornaBannerProva();
+      }
+    }).catch(() => {});
+  }
   isExpired();
   aggiornaBannerProva();
   if (localStorage.getItem("tpTheme") === "dark") {
@@ -97,7 +157,7 @@ window.onload = () => {
     if (p.c2) document.getElementById("c2").value = p.c2;
     if (p.c3) document.getElementById("c3").value = p.c3;
     if (p.cR) document.getElementById("cR").value = p.cR;
-	if (p.oG) document.getElementById("oG").value = p.oG; 
+    if (p.oG) document.getElementById("oG").value = p.oG; 
     if (p.cG) document.getElementById("cG").value = p.cG; 
     if (p.cF) document.getElementById("cF").value = p.cF; 
     if (p.cM) document.getElementById("cM").value = p.cM;
@@ -105,6 +165,7 @@ window.onload = () => {
     if (dati.length) startView(true);
   }
 };
+
 
 function saveDB() {
   localStorage.setItem("tpDB", JSON.stringify({
@@ -160,7 +221,7 @@ function draw() {
   const list = dati.filter(x => x.mese === mk);
   const gr = document.getElementById("grid");
   gr.innerHTML = "";
-  const off = (new Date(y, mo-1, 1).getDay() + 6) % 7;
+  const off = list.length ? list[0].dow : 0;
   for (let i = 0; i < off; i++) gr.innerHTML += '<div class="cell empty"></div>';
   let ord = 0, ext = 0, fest = 0;
   list.forEach(t => {
@@ -210,34 +271,62 @@ function getMinutiTurno(tipo) {
 }
 
 
-function esporta() {
+async function esporta() {
   if (localStorage.getItem("tpUnlocked") !== "true") {
     document.getElementById("lockBg").style.display = "flex";
     return;
   }
-  const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-  let ics = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//TurniPro//IT\n";
-  dati.forEach((t, idx) => {
-    let d = t.iso.replace(/-/g, ""), nf = t.fest ? " ["+t.fest+"]" : "";
-    let uid = "turnipro-" + d + "-" + idx + "@turnipro.local";
-    if (["R", "F", "M"].includes(t.tipo)) {
-      let nomeEv = t.tipo === "F" ? "Ferie (F)" : (t.tipo === "M" ? "Malattia (M)" : "Riposo (R)");
-      ics += "BEGIN:VEVENT\nUID:"+uid+"\nDTSTAMP:"+stamp+"\nDTSTART;VALUE=DATE:"+d+"\nSUMMARY:"+nomeEv+(t.ext>0?" (Extra "+t.ext+"h)":"")+nf+"\nEND:VEVENT\n";
-    } else if (t.tipo === "S") {
-      let dur = Math.round((8 + t.ext) * 60);
-      ics += "BEGIN:VEVENT\nUID:"+uid+"\nDTSTAMP:"+stamp+"\nDTSTART:"+d+"T070000\nDURATION:PT"+dur+"M\nSUMMARY:Straordinario (S)"+(t.ext>0?" + "+t.ext+"h":"")+nf+"\nEND:VEVENT\n";
-    } else {
-      let idEl = t.tipo === "G" ? "oG" : "o" + t.tipo.charAt(0);
-      let orarioStr = document.getElementById(idEl).value;
-      let ini = orarioStr.split("-")[0].trim().replace(":", "") + "00";
-      let dur = Math.round(getMinutiTurno(t.tipo) + (t.ext * 60));
-      ics += "BEGIN:VEVENT\nUID:"+uid+"\nDTSTAMP:"+stamp+"\nDTSTART:"+d+"T"+ini+"\nDURATION:PT"+dur+"M\nSUMMARY:Turno "+t.tipo+(t.ext>0?" + "+t.ext+"h Extra":"")+nf+"\nEND:VEVENT\n";
-    }
+  if (!dati || !dati.length) {
+    alert("Genera prima il calendario dei turni.");
+    return;
+  }
+  try {
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+    let ics = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//TurniPro//IT\n";
+    dati.forEach((t, idx) => {
+      let d = t.iso.replace(/-/g, ""), nf = t.fest ? " [" + t.fest + "]" : "";
+      let uid = "turnipro-" + d + "-" + idx + "@turnipro.local";
+      if (["R", "F", "M"].includes(t.tipo)) {
+        let nomeEv = t.tipo === "F" ? "Ferie (F)" : (t.tipo === "M" ? "Malattia (M)" : "Riposo (R)");
+        ics += "BEGIN:VEVENT\nUID:" + uid + "\nDTSTAMP:" + stamp + "\nDTSTART;VALUE=DATE:" + d + "\nSUMMARY:" + nomeEv + (t.ext > 0 ? " (Extra " + t.ext + "h)" : "") + nf + "\nEND:VEVENT\n";
+      } else if (t.tipo === "S") {
+        let dur = Math.round((8 + t.ext) * 60);
+        ics += "BEGIN:VEVENT\nUID:" + uid + "\nDTSTAMP:" + stamp + "\nDTSTART:" + d + "T070000\nDURATION:PT" + dur + "M\nSUMMARY:Straordinario (S)" + (t.ext > 0 ? " + " + t.ext + "h" : "") + nf + "\nEND:VEVENT\n";
+      } else {
+        let idEl = t.tipo === "G" ? "oG" : "o" + t.tipo.charAt(0);
+        let orarioStr = document.getElementById(idEl).value || "08:00-17:00";
+        let ini = orarioStr.split("-")[0].trim().replace(":", "") + "00";
+        let dur = Math.round(getMinutiTurno(t.tipo) + (t.ext * 60));
+        ics += "BEGIN:VEVENT\nUID:" + uid + "\nDTSTAMP:" + stamp + "\nDTSTART:" + d + "T" + ini + "\nDURATION:PT" + dur + "M\nSUMMARY:Turno " + t.tipo + (t.ext > 0 ? " + " + t.ext + "h Extra" : "") + nf + "\nEND:VEVENT\n";
+      }
+    });
+    ics += "END:VCALENDAR";
 
-  });
-  ics += "END:VCALENDAR";
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([ics], {type:"text/calendar"}));
-  a.download = "turni_pro.ics";
-  a.click();
+    if (window.Capacitor && window.Capacitor.isNativePlatform()) {
+      const { Filesystem, Share } = window.Capacitor.Plugins;
+      const res = await Filesystem.writeFile({
+        path: "turni_pro.ics",
+        data: ics,
+        directory: "CACHE",
+        encoding: "utf8"
+      });
+      await Share.share({
+        title: "Turni Pro - Calendario",
+        text: "Importa i tuoi turni nel calendario",
+        files: [res.uri],
+        dialogTitle: "Apri con Google Calendar o Apple Calendario"
+      });
+    } else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+      a.download = "turni_pro.ics";
+      a.click();
+    }
+  } catch (err) {
+    if (err && err.message && !err.message.toLowerCase().includes("cancel")) {
+      alert("Dettaglio esportazione: " + err.message);
+    }
+  }
 }
+
+
