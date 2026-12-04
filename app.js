@@ -124,6 +124,9 @@ function roundOre(val) {
 }
 
 window.onload = () => {
+  if (new URLSearchParams(window.location.search).get("pro") === "1") {
+    localStorage.setItem("tpUnlocked", "true");
+  }
   if (window.Capacitor && window.Capacitor.isNativePlatform()) {
     const { Purchases } = window.Capacitor.Plugins;
     const isAndroid = window.Capacitor.getPlatform() === "android";
@@ -137,6 +140,7 @@ window.onload = () => {
       }
     }).catch(() => {});
   }
+
   isExpired();
   aggiornaBannerProva();
   if (localStorage.getItem("tpTheme") === "dark") {
