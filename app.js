@@ -32,12 +32,18 @@ function aggiornaBannerProva() {
 
 async function avviaAcquisto() {
   if (!window.Capacitor || !window.Capacitor.isNativePlatform()) {
-    localStorage.setItem("tpUnlocked", "true");
-    document.getElementById("lockBg").style.display = "none";
-    aggiornaBannerProva();
-    alert("Versione Web sbloccata!");
+    const codice = prompt("Inserisci il codice di sblocco Web (oppure scarica Turni Pro dagli Store):");
+    if (codice === "TURNI1966") {
+      localStorage.setItem("tpUnlocked", "true");
+      document.getElementById("lockBg").style.display = "none";
+      aggiornaBannerProva();
+      alert("Versione Web sbloccata!");
+    } else if (codice !== null) {
+      alert("Codice non valido. L'acquisto ufficiale è disponibile su Google Play e App Store.");
+    }
     return;
   }
+
 
   try {
     const { Purchases } = window.Capacitor.Plugins;
