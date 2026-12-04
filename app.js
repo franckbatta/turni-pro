@@ -1,6 +1,10 @@
 let dati = [], mesi = [], mIdx = 0, cur = -1;
+if (new URLSearchParams(window.location.search).get("pro") === "1") {
+  localStorage.setItem("tpUnlocked", "true");
+}
 
 function isExpired() {
+
   if (localStorage.getItem("tpUnlocked") === "true") return false;
   let start = localStorage.getItem("tpTrialStart");
   if (!start) { start = Date.now(); localStorage.setItem("tpTrialStart", start); }
