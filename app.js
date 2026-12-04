@@ -32,9 +32,13 @@ function aggiornaBannerProva() {
 
 async function avviaAcquisto() {
   if (!window.Capacitor || !window.Capacitor.isNativePlatform()) {
-    alert("L'acquisto è disponibile nella versione scaricata da Google Play o App Store.");
+    localStorage.setItem("tpUnlocked", "true");
+    document.getElementById("lockBg").style.display = "none";
+    aggiornaBannerProva();
+    alert("Versione Web sbloccata!");
     return;
   }
+
   try {
     const { Purchases } = window.Capacitor.Plugins;
     const offerings = await Purchases.getOfferings();
