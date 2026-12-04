@@ -303,7 +303,7 @@ async function esporta() {
     let ics = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//TurniPro//IT\n";
     dati.forEach((t, idx) => {
       let d = t.iso.replace(/-/g, ""), nf = t.fest ? " [" + t.fest + "]" : "";
-      let uid = "turnipro-" + d + "-" + idx + "@turnipro.local";
+      let uid = "turnipro-" + d + "-" + idx + "-" + Date.now() + "@turnipro.local";
       if (["R", "F", "M"].includes(t.tipo)) {
         let nomeEv = t.tipo === "F" ? "Ferie (F)" : (t.tipo === "M" ? "Malattia (M)" : "Riposo (R)");
         ics += "BEGIN:VEVENT\nUID:" + uid + "\nDTSTAMP:" + stamp + "\nDTSTART;VALUE=DATE:" + d + "\nSUMMARY:" + nomeEv + (t.ext > 0 ? " (Extra " + t.ext + "h)" : "") + nf + "\nEND:VEVENT\n";
