@@ -239,8 +239,20 @@ function draw() {
   const list = dati.filter(x => x.mese === mk);
   const gr = document.getElementById("grid");
   gr.innerHTML = "";
-  const off = list.length ? list[0].dow : 0;
+
+  // 1. Celle vuote prima del 1° giorno del mese
+  const off = (new Date(y, mo-1, 1).getDay() + 6) % 7;
   for (let i = 0; i < off; i++) gr.innerHTML += '<div class="cell empty"></div>';
+
+  // 2. Giorni del mese precedenti all'inizio della turnazione (es. dal 1 al 14)
+  const primoGiornoGenerato = list.length ? list[0].d : 1;
+  for (let dPre = 1; dPre < primoGiornoGenerato; dPre++) {
+    let dtPre = new Date(y, mo - 1, dPre);
+    let festPre = getFest(dtPre);
+    gr.innerHTML += '<div class="cell ' + (festPre ? 'fest' : '') + '" style="opacity:0.45;cursor:default;"><div style="font-size:12px;font-weight:bold;">' + dPre + '</div><div></div><div></div></div>';
+  }
+
+  // 3. Giorni attivi con turni assegnati
   let ord = 0, ext = 0, fest = 0;
   list.forEach(t => {
     let oreGiorno = getMinutiTurno(t.tipo) / 60;
@@ -255,6 +267,7 @@ function draw() {
   document.getElementById("sExt").innerHTML = roundOre(ext) + "h<span>Extra</span>";
   document.getElementById("sFest").innerHTML = roundOre(fest) + "h<span>Festive</span>";
 }
+
 
 function openMod(i) {
   if (isExpired()) { document.getElementById("lockBg").style.display = "flex"; return; }
