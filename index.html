@@ -20,7 +20,6 @@
   body { margin: 0; font-family: sans-serif; background: var(--bg); color: var(--text); padding-bottom: 30px; transition: background 0.2s, color 0.2s; }
   .top { background: #2563eb; color: #fff; padding: 15px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
   .top-btns { display: flex; gap: 6px; }
-  .top button { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-weight: bold; }
   .box { max-width: 480px; margin: 12px auto; padding: 0 10px; }
   .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
@@ -44,11 +43,17 @@
   .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.28); }
   .top button { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-weight: bold; box-shadow: 0 3px 0 rgba(0,0,0,0.25); transition: transform 0.08s, box-shadow 0.08s; }
   .top button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.25); }
+  .btn-step { padding: 8px 12px; border-radius: 10px; border: none; color: #fff; font-weight: bold; font-size: 13px; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.28); transition: transform 0.08s, box-shadow 0.08s, filter 0.1s; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .btn-step:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.28); filter: brightness(0.92); }
+  .btn-step.sec { background: #e2e8f0; color: #1e293b; box-shadow: 0 4px 0 #94a3b8; }
+  body.dark .btn-step.sec { background: #334155; color: #f8fafc; box-shadow: 0 4px 0 #0f172a; }
+  .btn-step.sec:active { box-shadow: 0 1px 0 #94a3b8; }
   .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; }
   .modal { background: var(--card); color: var(--text); padding: 18px; border-radius: 12px; width: 85%; max-width: 320px; border: 1px solid var(--border); }
 </style>
 </head>
 <body>
+
 
 <div class="top">
   <span>Turni Pro</span>
@@ -63,6 +68,16 @@
   <div class="card" id="setBox">
     <label>Schema rotazione:</label>
     <input type="text" id="sc" value="6 1T, 1 R, 4 3T, 2 R, 3 2T, 2 R, 5 1T, 2 R, 3 3T, 2 R">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px 0;">
+      <button type="button" class="btn-step" onclick="addStep('1T')" style="background:#10b981;">+ 1T</button>
+      <button type="button" class="btn-step" onclick="addStep('2T')" style="background:#f59e0b;">+ 2T</button>
+      <button type="button" class="btn-step" onclick="addStep('3T')" style="background:#475569;">+ 3T</button>
+      <button type="button" class="btn-step" onclick="addStep('G')" style="background:#0ea5e9;">+ G</button>
+      <button type="button" class="btn-step" onclick="addStep('R')" style="background:#94a3b8;">+ R</button>
+      <button type="button" class="btn-step sec" onclick="delLastStep()">⌫</button>
+      <button type="button" class="btn-step sec" onclick="document.getElementById('sc').value=''">Svuota</button>
+    </div>
+
     <label>Data inizio ciclo e Durata:</label>
     <div style="display:flex;gap:6px;">
       <input type="date" id="sd" value="2026-11-02" style="flex:1;">
@@ -79,6 +94,7 @@
       <input type="text" id="o3" value="23:00-07:00" placeholder="3T">
       <input type="text" id="oG" value="08:00-17:00" placeholder="G (Giornata)">
     </div>
+
 
 
     <label>Colori personalizzati:</label>

@@ -224,6 +224,28 @@ function toggleSet() {
   const b = document.getElementById("setBox");
   b.style.display = b.style.display === "none" ? "block" : "none";
 }
+function addStep(codice) {
+  const el = document.getElementById("sc");
+  let parti = el.value.split(",").map(s => s.trim()).filter(Boolean);
+  if (parti.length) {
+    let m = parti[parti.length - 1].match(/^(\d+)\s+([A-Z0-9]+)$/i);
+    if (m && m[2].toUpperCase() === codice.toUpperCase()) {
+      parti[parti.length - 1] = (parseInt(m[1], 10) + 1) + " " + codice;
+      el.value = parti.join(", ");
+      return;
+    }
+  }
+  parti.push("1 " + codice);
+  el.value = parti.join(", ");
+}
+
+function delLastStep() {
+  const el = document.getElementById("sc");
+  let parti = el.value.split(",").map(s => s.trim()).filter(Boolean);
+  parti.pop();
+  el.value = parti.join(", ");
+}
+
 
 function genera() {
   if (isExpired()) { document.getElementById("lockBg").style.display = "flex"; return; }
