@@ -172,7 +172,7 @@ window.onload = () => {
 
   isExpired();
   aggiornaBannerProva();
-  if (localStorage.getItem("tpTheme") === "dark") {
+    if (localStorage.getItem("tpTheme") === "dark") {
     document.body.classList.add("dark");
     document.getElementById("themeBtn").innerText = "☀️";
   }
@@ -196,8 +196,16 @@ window.onload = () => {
     if (p.cM) document.getElementById("cM").value = p.cM;
     dati = p.dati || [];
     if (dati.length) startView(true);
+  } else {
+    const oggi = new Date();
+    const yyyy = oggi.getFullYear();
+    const mm = String(oggi.getMonth() + 1).padStart(2, "0");
+    const dd = String(oggi.getDate()).padStart(2, "0");
+    const sdEl = document.getElementById("sd");
+    if (sdEl) sdEl.value = yyyy + "-" + mm + "-" + dd;
   }
 };
+
 
 
 function saveDB() {
