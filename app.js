@@ -138,11 +138,18 @@ function roundOre(val) {
 }
 
 window.onload = () => {
-  if (new URLSearchParams(window.location.search).get("pro") === "1") {
-    localStorage.setItem("tpUnlocked", "true");
+  const APP_VER = "1.8";
+  if (localStorage.getItem("tpAppVer") !== APP_VER) {
+    localStorage.setItem("tpAppVer", APP_VER);
+    if ("caches" in window) {
+      caches.keys().then(names => names.forEach(n => caches.delete(n)));
+    }
+    window.location.reload(true);
+    return;
   }
+
   if (window.Capacitor && window.Capacitor.isNativePlatform()) {
-    const { Purchases } = window.Capacitor.Plugins;
+    const { Purchases, AppUpdate } = window.Capacitor.Plugins;
     const isAndroid = window.Capacitor.getPlatform() === "android";
     Purchases.configure({
       apiKey: isAndroid ? "goog_jYnkFONMLRzgxyofVwkrafuthEF" : "appl_INSERISCI_QUI_DOPO"
@@ -153,7 +160,15 @@ window.onload = () => {
         aggiornaBannerProva();
       }
     }).catch(() => {});
+    if (AppUpdate) {
+      AppUpdate.getAppUpdateInfo().then(info => {
+        if (info.updateAvailability === 2 && info.flexibleUpdateAllowed) {
+          AppUpdate.startFlexibleUpdate();
+        }
+      }).catch(() => {});
+    }
   }
+
 
   isExpired();
   aggiornaBannerProva();
