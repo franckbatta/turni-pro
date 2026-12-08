@@ -255,7 +255,10 @@ function genera() {
   if (!y) return alert("Data mancante!");
   const start = new Date(y, m-1, g);
   dati = [];
-  const giorniTotali = parseInt(document.getElementById("durata").value, 10) || 365;
+  let giorniTotali = parseInt(document.getElementById("durata").value, 10);
+  if (isNaN(giorniTotali) || giorniTotali < 1) giorniTotali = 1;
+  if (giorniTotali > 1095) giorniTotali = 1095;
+  document.getElementById("durata").value = giorniTotali;
   for (let i = 0; i < giorniTotali; i++) {
     let dt = new Date(start); dt.setDate(start.getDate() + i);
     let yy = dt.getFullYear(), mm = String(dt.getMonth()+1).padStart(2,'0'), dd = String(dt.getDate()).padStart(2,'0');
