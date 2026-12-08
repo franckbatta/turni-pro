@@ -80,7 +80,7 @@
   <div class="card" id="setBox">
     <label>Schema rotazione:</label>
     <input type="text" id="sc" value="6 1T, 1 R, 4 3T, 2 R, 3 2T, 2 R, 5 1T, 2 R, 3 3T, 2 R">
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px 0;">
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px 0;">
       <button type="button" class="btn-step" onclick="addStep('1T')" style="background:#10b981;">+ 1T</button>
       <button type="button" class="btn-step" onclick="addStep('2T')" style="background:#f59e0b;">+ 2T</button>
       <button type="button" class="btn-step" onclick="addStep('3T')" style="background:#475569;">+ 3T</button>
@@ -88,7 +88,9 @@
       <button type="button" class="btn-step" onclick="addStep('R')" style="background:#94a3b8;">+ R</button>
       <button type="button" class="btn-step sec" onclick="delLastStep()">⌫</button>
       <button type="button" class="btn-step sec" onclick="document.getElementById('sc').value=''">Svuota</button>
+      <button type="button" class="btn-step" onclick="document.getElementById('weekBg').style.display='flex'" style="background:#2563eb;">📅 Settimana</button>
     </div>
+
 
     <label>Data inizio ciclo e Durata:</label>
     <div style="display:flex;gap:6px;">
