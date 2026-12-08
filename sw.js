@@ -1,4 +1,4 @@
-const CACHE = "turnipro-v1";
+const CACHE = "turnipro-v12";
 const FILES = [
   "./",
   "./index.html",
