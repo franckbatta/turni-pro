@@ -246,7 +246,6 @@ function delLastStep() {
   el.value = parti.join(", ");
 }
 
-
 function genera() {
   if (isExpired()) { document.getElementById("lockBg").style.display = "flex"; return; }
   const ciclo = parseSchema(document.getElementById("sc").value);
@@ -267,6 +266,7 @@ function genera() {
   saveDB();
   startView(true);
 }
+
 
 function startView(hide) {
   mesi = [...new Set(dati.map(x => x.mese))];
