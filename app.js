@@ -245,6 +245,15 @@ function delLastStep() {
   parti.pop();
   el.value = parti.join(", ");
 }
+function aggiungiSettimana() {
+  for (let i = 0; i < 7; i++) {
+    const val = document.getElementById("w" + i).value;
+    addStep(val);
+  }
+  document.getElementById("weekBg").style.display = "none";
+}
+
+
 
 function genera() {
   if (isExpired()) { document.getElementById("lockBg").style.display = "flex"; return; }
