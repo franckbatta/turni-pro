@@ -279,7 +279,9 @@ function genera() {
 
 function startView(hide) {
   mesi = [...new Set(dati.map(x => x.mese))];
-  mIdx = 0;
+  const oggiMk = new Date().toISOString().slice(0, 7);
+  const idxOggi = mesi.indexOf(oggiMk);
+  mIdx = idxOggi !== -1 ? idxOggi : 0;
   document.getElementById("mainView").style.display = "block";
   if (hide) document.getElementById("setBox").style.display = "none";
   draw();
