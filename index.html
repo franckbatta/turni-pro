@@ -164,6 +164,27 @@
 
 
 
+<div class="modal-bg" id="mBg" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal">
+    <h4 id="mData" style="margin:0;"></h4>
+    <div id="mFest" style="color:#ef4444;font-size:12px;font-weight:bold;"></div>
+    <label>Turno:</label>
+    <select id="mTipo">
+      <option value="1T">1T (Mattina)</option>
+      <option value="2T">2T (Pomeriggio)</option>
+      <option value="3T">3T (Notte)</option>
+      <option value="G">G (Giornata)</option>
+      <option value="R">R (Riposo)</option>
+      <option value="S">S (Straordinario)</option>
+      <option value="F">F (Ferie)</option>
+      <option value="M">M (Malattia)</option>
+    </select>
+    <label>Ore Extra:</label>
+    <input type="number" id="mExt" min="0" max="12" step="0.5">
+    <button class="btn" onclick="salvaMod()">Salva</button>
+  </div>
+</div>
+
 <div id="trialBanner" style="background:#fef3c7;color:#92400e;text-align:center;font-size:12px;font-weight:bold;padding:6px;display:none;"></div>
 
 <div class="modal-bg" id="lockBg" onclick="if(event.target===this)this.style.display='none'">
@@ -173,6 +194,23 @@
     <p style="font-size:13px;line-height:1.4;">Sblocca <strong>Turni Pro</strong> per sempre (pagamento unico, nessun abbonamento).</p>
     <button class="btn" style="background:#10b981;" onclick="avviaAcquisto()">Sblocca Versione Completa (2,99 €)</button>
     <button class="btn" style="background:#64748b;margin-top:6px;" onclick="document.getElementById('lockBg').style.display='none'">Continua con la versione base</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="weekBg" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal" style="max-width:340px;">
+    <h4 style="margin:0 0 8px 0;">📅 Componi Settimana (Lun → Dom)</h4>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;">
+      <div><label style="margin:2px 0;">Lunedì</label><select id="w0"><option value="G" selected>G</option><option value="1T">1T</option><option value="2T">2T</option><option value="3T">3T</option><option value="R">R</option></select></div>
+      <div><label style="margin:2px 0;">Martedì</label><select id="w1"><option value="G" selected>G</option><option value="1T">1T</option><option value="2T">2T</option><option value="3T">3T</option><option value="R">R</option></select></div>
+      <div><label style="margin:2px 0;">Mercoledì</label><select id="w2"><option value="G" selected>G</option><option value="1T">1T</option><option value="2T">2T</option><option value="3T">3T</option><option value="R">R</option></select></div>
+      <div><label style="margin:2px 0;">Giovedì</label><select id="w3"><option value="G" selected>G</option><option value="1T">1T</option><option value="2T">2T</option><option value="3T">3T</option><option value="R">R</option></select></div>
+      <div><label style="margin:2px 0;">Venerdì</label><select id="w4"><option value="G" selected>G</option><option value="1T">1T</option><option value="2T">2T</option><option value="3T">3T</option><option value="R">R</option></select></div>
+      <div><label style="margin:2px 0;">Sabato</label><select id="w5"><option value="G">G</option><option value="1T">1T</option><option value="2T">2T</option><option value="3T">3T</option><option value="R" selected>R</option></select></div>
+      <div><label style="margin:2px 0;">Domenica</label><select id="w6"><option value="G">G</option><option value="1T">1T</option><option value="2T">2T</option><option value="3T">3T</option><option value="R" selected>R</option></select></div>
+    </div>
+    <button class="btn" onclick="aggiungiSettimana()">Aggiungi allo schema</button>
+    <button class="btn" style="background:#64748b;margin-top:6px;" onclick="document.getElementById('weekBg').style.display='none'">Chiudi</button>
   </div>
 </div>
 
