@@ -17,7 +17,7 @@
     --cell: #0f172a; --border: #334155; --inp-bg: #0f172a; --inp-bd: #475569;
     --nav-btn: #334155; --fest-bg: #450a0a;
   }
-  body { margin: 0; font-family: sans-serif; background: var(--bg); color: var(--text); padding-bottom: 30px; transition: background 0.2s, color 0.2s; }
+    body { margin: 0; font-family: sans-serif; background: var(--bg); color: var(--text); padding-bottom: 30px; transition: background 0.2s, color 0.2s; }
   .top { background: #2563eb; color: #fff; padding: 15px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
   .top-btns { display: flex; gap: 6px; }
   .box { max-width: 480px; margin: 12px auto; padding: 0 10px; }
@@ -36,7 +36,18 @@
   .ext { font-size: 9px; font-weight: bold; color: #2563eb; background: #dbeafe; padding: 1px 4px; border-radius: 4px; }
   label { display: block; font-size: 12px; font-weight: bold; margin-top: 8px; color: var(--text); }
   input, select, .btn { width: 100%; padding: 9px; margin-top: 4px; border-radius: 8px; border: 1px solid var(--inp-bd); background: var(--inp-bg); color: var(--text); box-sizing: border-box; }
-  input[type="color"] { padding: 2px; height: 38px; cursor: pointer; }
+  input[type="color"] {
+    padding: 0;
+    height: 38px;
+    cursor: pointer;
+    border-radius: 10px;
+    overflow: hidden;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+  input[type="color"]::-webkit-color-swatch { border: none; border-radius: 9px; }
+  input[type="color"]::-moz-color-swatch { border: none; border-radius: 9px; }
   .col-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; margin-top: 4px; }
   .col-grid span { font-size: 11px; font-weight: bold; color: var(--sub); }
   .btn { background: #2563eb; color: #fff; border: none; font-weight: bold; cursor: pointer; margin-top: 10px; box-shadow: 0 4px 0 rgba(0,0,0,0.28); transition: transform 0.08s, box-shadow 0.08s; }
@@ -53,6 +64,7 @@
 </style>
 </head>
 <body>
+
 
 
 <div class="top">
